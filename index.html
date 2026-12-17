@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WCE FindIt — Walchand Campus Lost &amp; Found</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" id="top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M21 21l-4.35-4.35"></path>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-title">WCE FindIt</span>
+          <span class="brand-sub">@walchandsangli.ac.in Campus Portal</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <span class="live-chip" id="mode-chip">
+          <span class="live-dot" id="mode-dot"></span>
+          <span id="mode-chip-text">Connecting...</span>
+        </span>
+
+        <span class="user-pill" id="user-email-pill" hidden></span>
+
+        <button type="button" class="btn btn-secondary btn-sm" id="sign-out-btn" hidden>
+          Sign out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="mode-banner" id="setup-banner" hidden>
+      <div>
+        <strong>Preview Mode active:</strong> Connect your free Supabase project in <code>config.js</code> to turn on real <code>@walchandsangli.ac.in</code> login, shared campus posts, and cloud photo storage.
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="enter-preview-btn">
+        Explore UI Preview
+      </button>
+    </div>
+
+    <!-- Login Gate (Visible until logged in or preview entered) -->
+    <section class="auth-section" id="auth-section" aria-labelledby="auth-heading">
+      <div class="auth-pitch">
+        <span class="hero-badge">Walchand College Campus Community</span>
+        <h1 id="auth-heading">Lost something on campus? Reconnect with WCE students.</h1>
+        <p>
+          Sign in exclusively with your verified <strong>@walchandsangli.ac.in</strong> email ID to browse campus lost-and-found reports, upload item photos, and claim items directly with fellow students.
+        </p>
+
+        <div class="feature-chips">
+          <span class="feature-chip">College Email Verified</span>
+          <span class="feature-chip">Photo Uploads</span>
+          <span class="feature-chip">Live Shared Feed</span>
+          <span class="feature-chip">Claim &amp; Resolve Flow</span>
+        </div>
+
+        <div class="owner-spotlight">
+          <span>Website Owner: <strong class="owner-name-highlight" id="owner-name-hero">[Website Owner Name]</strong></span>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div>
+          <h2>Student Sign In</h2>
+          <p class="auth-sub">Only <strong>@walchandsangli.ac.in</strong> accounts are permitted.</p>
+        </div>
+
+        <button type="button" class="btn btn-google" id="google-login-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12S6.7 21.6 12 21.6c6.9 0 9.6-4.8 9.6-7.3 0-.5-.1-.9-.1-1.3H12z"/>
+          </svg>
+          Continue with Walchand Google ID
+        </button>
+
+        <div class="divider-line">or use college email</div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab" id="tab-signin" role="tab" aria-selected="true">Sign In</button>
+          <button type="button" class="auth-tab" id="tab-signup" role="tab" aria-selected="false">Create Account</button>
+        </div>
+
+        <form id="email-auth-form" class="field" style="gap: 0.85rem;">
+          <div class="field" id="auth-name-wrap" hidden>
+            <label for="auth-name">Your Name</label>
+            <input type="text" id="auth-name" maxlength="60" placeholder="e.g., Rohan Patil" />
+          </div>
+
+          <div class="field">
+            <label for="auth-email">Walchand College Email</label>
+            <input
+              type="email"
+              id="auth-email"
+              required
+              placeholder="name@walchandsangli.ac.in"
+              autocomplete="email"
+            />
+          </div>
+
+          <div class="field">
+            <label for="auth-password">Password</label>
+            <input
+              type="password"
+              id="auth-password"
+              required
+              minlength="6"
+              placeholder="Minimum 6 characters"
+              autocomplete="current-password"
+            />
+          </div>
+
+          <div class="alert-box alert-danger" id="auth-error" role="alert" hidden></div>
+          <div class="alert-box alert-info" id="auth-success" role="status" hidden></div>
+
+          <button type="submit" class="btn btn-primary" id="email-auth-submit">
+            Sign in with College Email
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Main App Dashboard (Visible after login or preview) -->
+    <div id="app-dashboard" hidden style="display: grid; gap: 1.6rem;">
+      <section class="hero" aria-labelledby="dash-heading">
+        <div>
+          <span class="hero-badge">Verified @walchandsangli.ac.in Feed</span>
+          <h1 id="dash-heading">Campus Lost &amp; Found Board</h1>
+          <p>
+            Found an item on campus or misplaced yours? Post it with a photo so fellow Walchand students can spot and claim it fast.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="open-found-btn">
+              + Post Found Item
+            </button>
+            <button type="button" class="btn btn-secondary" id="open-lost-btn">
+              Report Lost Item
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-grid" aria-label="Campus statistics">
+          <div class="stat-card">
+            <span class="stat-value" id="stat-total">0</span>
+            <span class="stat-label">Total Posts</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stat-found">0</span>
+            <span class="stat-label">Found Active</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stat-lost">0</span>
+            <span class="stat-label">Lost Active</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stat-resolved">0</span>
+            <span class="stat-label">Resolved</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="controls-panel" aria-label="Search and filter">
+        <div class="view-tabs" role="group" aria-label="Feed view">
+          <button type="button" class="pill-btn" data-scope="all" aria-pressed="true">All Campus Posts</button>
+          <button type="button" class="pill-btn" data-scope="mine" aria-pressed="false">My Posts &amp; Claims</button>
+        </div>
+
+        <div class="controls-top">
+          <div class="field">
+            <label for="search-input">Search items</label>
+            <input
+              type="search"
+              id="search-input"
+              placeholder="Search item, area (Library, Hostel, Canteen), or description..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="field">
+            <label for="category-filter">Category</label>
+            <select id="category-filter">
+              <option value="all">All categories</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="status-filter">Status</label>
+            <select id="status-filter">
+              <option value="active">Active only</option>
+              <option value="all">Active &amp; Resolved</option>
+              <option value="resolved">Resolved only</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="controls-bottom">
+          <div class="pill-group" role="group" aria-label="Type filter">
+            <button type="button" class="pill-btn" data-type="all" aria-pressed="true">All</button>
+            <button type="button" class="pill-btn" data-type="found" aria-pressed="false">Found</button>
+            <button type="button" class="pill-btn" data-type="lost" aria-pressed="false">Lost</button>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <span class="results-summary" id="results-summary" aria-live="polite"></span>
+            <button type="button" class="btn btn-secondary btn-sm" id="refresh-btn">Refresh</button>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="feed-heading">
+        <h2 id="feed-heading" class="sr-only">Campus Reports</h2>
+        <div class="reports-grid" id="reports-grid"></div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <h3>No matching reports yet</h3>
+          <p>Try clearing your filters or create the first report for this category.</p>
+          <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; justify-content: center;">
+            <button type="button" class="btn btn-secondary" id="clear-filters-btn">Clear filters</button>
+            <button type="button" class="btn btn-primary" id="empty-post-btn">+ Post Item</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="safety-section" aria-labelledby="safety-heading">
+      <h2 id="safety-heading">Campus Safety &amp; Privacy Guidelines</h2>
+      <ul class="safety-list">
+        <li>Access is restricted to verified <strong>@walchandsangli.ac.in</strong> email accounts.</li>
+        <li>Avoid posting sensitive numbers (full PRN, Aadhaar, bank card numbers, passwords, or private phone numbers).</li>
+        <li>Do not upload photos showing faces or confidential documents; upload clear photos of the item only.</li>
+        <li>Meet at public campus spots (Main Gate, Library Desk, or Student Section) when returning or claiming an item.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      &copy; 2026 WCE FindIt &middot; Website Owner: <span class="owner-name-highlight" id="owner-name-footer">[Website Owner Name]</span> &middot; Student-built campus portal for <code>@walchandsangli.ac.in</code>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Create Report Dialog -->
+  <dialog id="report-dialog" aria-labelledby="report-dialog-title">
+    <div class="modal-header">
+      <h2 id="report-dialog-title">Post an Item</h2>
+      <button type="button" class="modal-close" id="close-report-dialog" aria-label="Close modal">&times;</button>
+    </div>
+
+    <form id="report-form" class="modal-body" novalidate>
+      <div class="field">
+        <span class="field-label">Report type</span>
+        <div class="type-toggle">
+          <label class="type-option">
+            <input type="radio" name="reportType" value="found" checked />
+            <span>Found item</span>
+          </label>
+          <label class="type-option">
+            <input type="radio" name="reportType" value="lost" />
+            <span>Lost item</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="item-name">Item name *</label>
+        <input type="text" id="item-name" required maxlength="90" placeholder="e.g., Black Lenovo Charger / Blue Bottle" />
+      </div>
+
+      <div class="form-row-2">
+        <div class="field">
+          <label for="item-category">Category *</label>
+          <select id="item-category" required></select>
+        </div>
+        <div class="field">
+          <label for="item-date">Date *</label>
+          <input type="date" id="item-date" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="item-area">Campus area *</label>
+        <input type="text" id="item-area" required maxlength="90" list="wce-areas" placeholder="e.g., Main Library / Tilak Hall / Canteen" />
+        <datalist id="wce-areas">
+          <option value="Main Library Reading Hall"></option>
+          <option value="Tilak Hall / Auditorium"></option>
+          <option value="Academic Complex / Classroom"></option>
+          <option value="College Canteen Area"></option>
+          <option value="Cyber Hostel / Hostel Road"></option>
+          <option value="Central Quadrangle"></option>
+          <option value="Main Gate Security Desk"></option>
+        </datalist>
+      </div>
+
+      <div class="field">
+        <label for="item-description">Description (optional)</label>
+        <textarea id="item-description" rows="3" maxlength="400" placeholder="Color, brand, stickers, or where to meet on campus..."></textarea>
+      </div>
+
+      <div class="photo-upload-box">
+        <div class="field">
+          <label for="item-photo">Item Photo (optional, max 8 MB)</label>
+          <input type="file" id="item-photo" accept="image/*" />
+          <span class="field-hint">Compressed automatically in your browser before uploading. Avoid faces or ID numbers.</span>
+        </div>
+
+        <div class="alert-box alert-danger" id="photo-error" role="alert" hidden></div>
+
+        <div class="photo-preview-box" id="photo-preview-box" hidden>
+          <img id="photo-preview-img" class="photo-preview-img" alt="Selected item preview" />
+          <div class="photo-preview-meta">
+            <span id="photo-preview-info"></span>
+            <button type="button" class="btn btn-secondary btn-sm" id="remove-photo-btn">Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-box alert-danger" id="form-error" role="alert" hidden></div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancel-report-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="submit-report-btn">Publish Report</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Submit Claim / Sighting Dialog -->
+  <dialog id="claim-dialog" aria-labelledby="claim-dialog-title">
+    <div class="modal-header">
+      <h2 id="claim-dialog-title">Contact / Claim Item</h2>
+      <button type="button" class="modal-close" id="close-claim-dialog" aria-label="Close modal">&times;</button>
+    </div>
+
+    <form id="claim-form" class="modal-body" novalidate>
+      <div class="alert-box alert-info" id="claim-target-info"></div>
+
+      <div class="field">
+        <label for="claim-message">Verification / Meetup Note *</label>
+        <textarea
+          id="claim-message"
+          rows="3"
+          required
+          maxlength="400"
+          placeholder="Mention an identifying detail (color/mark/contents) and when you can meet on campus..."
+        ></textarea>
+      </div>
+
+      <div class="alert-box alert-danger" id="claim-error" role="alert" hidden></div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancel-claim-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="submit-claim-btn">Send Claim</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- View Claims on Own Post Dialog -->
+  <dialog id="view-claims-dialog" aria-labelledby="view-claims-title">
+    <div class="modal-header">
+      <h2 id="view-claims-title">Claims Received</h2>
+      <button type="button" class="modal-close" id="close-view-claims" aria-label="Close modal">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="claims-list" id="view-claims-list"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="ok-view-claims">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
